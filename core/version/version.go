@@ -2,4 +2,4 @@
 // app/pubspec.yaml.
 package version
 
-const App = "1.4.0"
+const App = "1.4.5"
