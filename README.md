@@ -52,7 +52,7 @@ Get-FileHash .\IranVPN-1.4.0.exe
 
 - **انتخاب برنامه‌ها:** در تنظیمات می‌توانی بگویی کدام برنامه‌های گوشی از VPN رد شوند.
 - **مصرف اینترنت:** برنامه بعد از وصل شدن، بقیهٔ روش‌ها را در پس‌زمینه آزمایش می‌کند. این کار حدود ۷ دقیقه و تا حدود ۶۵ مگابایت مصرف دارد.
-- **نسخهٔ تازه:** این اولین نسخهٔ اندروید است و تا حالا فقط در شبیه‌ساز آزمایش شده، نه روی گوشی واقعی. اگر ایرادی دیدی، در [چنل تلگرام](https://t.me/DEV_ENV_tech) بگو.
+- **نسخهٔ تازه:** این اولین نسخهٔ اندروید است. در شبیه‌ساز و روی یک گوشی واقعی آزمایش شده، ولی نه روی همهٔ مدل‌ها. اگر ایرادی دیدی، در [چنل تلگرام](https://t.me/DEV_ENV_tech) بگو.
 
 ### امکانات
 
@@ -115,7 +115,7 @@ Android 10 or later, 64-bit phone (arm64).
 
 - **Choice of apps:** in the settings you can say which apps of the phone use the VPN.
 - **Data use:** after connecting, the app tests the other methods in the background. This takes about 7 minutes and up to about 65 MB.
-- **New:** this is the first Android version, and so far it has been tested only in an emulator, not on a real phone. If you see a problem, tell us in the [Telegram channel](https://t.me/DEV_ENV_tech).
+- **New:** this is the first Android version. It has been tested in an emulator and on one real phone, but not on every model. If you see a problem, tell us in the [Telegram channel](https://t.me/DEV_ENV_tech).
 
 ### Features
 
