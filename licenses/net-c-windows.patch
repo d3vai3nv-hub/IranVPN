@@ -1,0 +1,52 @@
+diff --git a/aether/Cargo.lock b/aether/Cargo.lock
+index 46ddd47..86c49f1 100644
+--- a/aether/Cargo.lock
++++ b/aether/Cargo.lock
+@@ -3808,8 +3808,6 @@ dependencies = [
+ [[package]]
+ name = "saturating-time"
+ version = "0.4.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "802bdbfcca9a239cb46eeaaedea507e37bb13ba1a673762d2e2ef7a9dac63144"
+ 
+ [[package]]
+ name = "schemars"
+diff --git a/aether/Cargo.toml b/aether/Cargo.toml
+index 3603a0e..7093d01 100644
+--- a/aether/Cargo.toml
++++ b/aether/Cargo.toml
+@@ -71,3 +71,7 @@ lto = "fat"
+ codegen-units = 1
+ panic = "unwind"
+ strip = true
++
++# saturating-time 0.4.0 loops for ever on Windows, which stops Tor at 15%.
++[patch.crates-io]
++saturating-time = { path = "../vendor-fix/saturating-time" }
+--- a/vendor-fix/saturating-time/src/internal.rs
++++ b/vendor-fix/saturating-time/src/internal.rs
+@@ -25,7 +25,7 @@
+ static MIN_INSTANT: LazyLock<Instant> = LazyLock::new(find_min);
+ 
+ /// An internal trait implementing the actual magic behind this.
+-pub trait SaturatingTime: Sized + Copy {
++pub trait SaturatingTime: Sized + Copy + PartialEq {
+     /// Anchor method to obtain an instance of this type.
+     fn anchor() -> Self;
+ 
+@@ -141,11 +141,13 @@
+         // (2) Call f().
+         let next = f(&res, step);
+         match next {
+-            Some(st) => {
++            // The clock of Windows counts in steps of 100 ns, so adding 1 ns returns
++            // the same value for ever. Same fix as in saturating-time 0.6.0.
++            Some(st) if st != res => {
+                 // (2.1) If Some, set res to the returned value and continue.
+                 res = st
+             }
+-            None => {
++            None | Some(_) => {
+                 if step == ONE_NS {
+                     // (2.2) If None and step == 1ns, return res.
+                     return res;
