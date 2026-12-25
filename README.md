@@ -3,10 +3,10 @@
 [فارسی](#فارسی) · [English](#english)
 
 <p align="center">
-  <img src="images/home.png" width="200" alt="Home">
-  <img src="images/connected.png" width="200" alt="Connected">
-  <img src="images/places.png" width="200" alt="Countries">
-  <img src="images/profile-speed-all.png" width="200" alt="Profiles">
+  <img src="./home.png" width="200" alt="Home">
+  <img src="./connected.png" width="200" alt="Connected">
+  <img src="./places.png" width="200" alt="Countries">
+  <img src="./profile-speed-all.png" width="200" alt="Profiles">
 </p>
 
 <div dir="rtl">
