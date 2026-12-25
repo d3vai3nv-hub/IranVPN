@@ -47,7 +47,9 @@ Get-FileHash .\IranVPN-1.4.0.exe
 
 ### سورس و لایسنس
 
-این صفحه برای دانلود برنامه است و سورس کد خود IranVPN منتشر نشده است. برنامه از هسته‌های متن‌باز استفاده می‌کند. نام، نسخه، لایسنس و آدرس سورس همهٔ آن‌ها در [licenses](licenses/README.md) است.
+فقط بخشی از سورس IranVPN اینجاست: ظاهر برنامه در [app](app) و ذخیره‌سازی رمزشده، تنظیمات و قوانین مسیر در [core](core). بخش اتصال منتشر نشده است، پس با این فایل‌ها نمی‌شود برنامهٔ کامل را ساخت.
+
+برنامه از هسته‌های متن‌باز استفاده می‌کند. نام، نسخه، لایسنس و آدرس سورس همهٔ آن‌ها در [licenses](licenses/README.md) است.
 
 ### ارتباط
 
@@ -91,7 +93,9 @@ Get-FileHash .\IranVPN-1.4.0.exe
 
 ### Source and licences
 
-This page is for downloading the program. The source code of IranVPN itself is not published. The program uses open source engines; the name, version, licence and source address of each one is in [licenses](licenses/README.md).
+Only a part of the source of IranVPN is here: the interface in [app](app), and the encrypted storage, settings and routing rules in [core](core). The connection part is not published, so the complete program cannot be built from these files.
+
+The program uses open source engines; the name, version, licence and source address of each one is in [licenses](licenses/README.md).
 
 ### Contact
 
