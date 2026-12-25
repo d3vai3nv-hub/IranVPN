@@ -27,6 +27,9 @@ class CoreClient {
   CoreClient({String? dataDirectory}) : _dataDirectory = dataDirectory;
   // An explicit directory isolates process tests; the app uses the OS user path.
   final String? _dataDirectory;
+  /// Android says where it has unpacked the core. The app sets this, so that
+  /// this file stays usable without Flutter.
+  static Future<Map<String, dynamic>?> Function()? androidCore;
   Process? _process;
   Future<void>? _starting;
   int _nextId = 0;
@@ -51,19 +54,26 @@ class CoreClient {
 
   Future<void> _startProcess() async {
     if (_process != null) return;
-    if (!Platform.isWindows && !Platform.isLinux && !Platform.isMacOS) {
-      throw const CoreFailure('platform_not_integrated');
-    }
     const configured = String.fromEnvironment('IRANVPN_CORE');
     final separator = Platform.pathSeparator;
     final executable = configured.isNotEmpty
         ? configured
         : '${File(Platform.resolvedExecutable).parent.path}${separator}IranVPNCore${Platform.isWindows ? '.exe' : ''}';
     try {
-      final process = await Process.start(
-        executable,
-        _dataDirectory == null ? const [] : ['--data-dir', _dataDirectory],
-      );
+      final Process process;
+      if (Platform.isAndroid) {
+        final how = await androidCore!();
+        process = await Process.start(
+          how!['executable'] as String,
+          (how['arguments'] as List).cast<String>(),
+          environment: (how['environment'] as Map).cast<String, String>(),
+        );
+      } else {
+        process = await Process.start(
+          executable,
+          _dataDirectory == null ? const [] : ['--data-dir', _dataDirectory],
+        );
+      }
       if (_closed) {
         await process.stdin.close();
         process.kill();

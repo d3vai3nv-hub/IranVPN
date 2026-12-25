@@ -202,7 +202,10 @@ class BackgroundLine extends StatelessWidget {
     return TextButton.icon(
       key: const ValueKey('background-line'),
       onPressed: onTap,
-      icon: running
+      icon: running && Phone.active
+          // A turning circle would draw the page again all the time.
+          ? const Icon(Icons.hourglass_top_rounded, size: 18)
+          : running
           ? const SizedBox.square(
               dimension: 14,
               child: CircularProgressIndicator(strokeWidth: 2),
@@ -245,6 +248,10 @@ class _ReportCardState extends State<ReportCard> {
       note = path.isEmpty
           ? widget.tr('reportCopied')
           : '${widget.tr('reportSaved')}\n\u2068$path\u2069';
+      if (Phone.active && path.isNotEmpty) {
+        await Phone.channel.invokeMethod<Object?>('share_report', path);
+        note = widget.tr('reportSaved');
+      }
     } catch (e) {
       note = widget.tr(e is CoreFailure ? e.code : 'error');
     }
@@ -424,7 +431,8 @@ class _FreeSourcesState extends State<FreeSources> {
             title: Text('${widget.tr('freeSource')} ${i + 1}'),
             subtitle: Text(
               '${source['endpoint_count'] ?? 0} ${widget.tr('servers')}'
-              '${source['some_sites_only'] == true ? ' · ${widget.tr('someSitesOnly')}' : ''}',
+              '${source['some_sites_only'] == true ? ' · ${widget.tr('someSitesOnly')}' : ''}'
+              '${source['consent_required'] == true && _listing?['consent_accepted'] != true ? ' · ${widget.tr('needsConsent')}' : ''}',
             ),
             value: source['enabled'] == true,
             onChanged: _busy ? null : (on) => unawaited(_enable(source, on)),

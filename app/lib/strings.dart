@@ -525,6 +525,7 @@ const words = <String, List<String>>{
   'freeSources': ['کانفیگ‌های رایگان', 'Free configs'],
   'freeSource': ['منبع', 'Source'],
   'someSitesOnly': ['فقط بعضی سایت‌ها', 'some sites only'],
+  'needsConsent': ['بعد از قبول شرایط روشن می‌شود', 'on after you accept the terms'],
   'freeConsentTitle': ['شرایط استفاده', 'Terms of use'],
   'freeConsentYes': ['می‌پذیرم', 'I accept'],
   'freeConsentNo': ['بدون این‌ها ادامه بده', 'Continue without them'],
@@ -569,6 +570,58 @@ const words = <String, List<String>>{
   'event_settings_saved': ['تنظیمات ذخیره شد', 'Settings saved'],
   'event_survey_started': ['آزمایش کامل شروع شد', 'Full test started'],
   'vpn_tab': ['کل سیستم', 'Whole system'],
+  'apps': ['کدام برنامه‌ها از VPN رد شوند؟', 'Which apps use the VPN?'],
+  'apps_all': ['همه', 'All'],
+  'apps_only': ['فقط انتخاب‌شده‌ها', 'Only chosen'],
+  'apps_except': ['همه به جز', 'All except'],
+  'apps_all_hint': [
+    'همهٔ برنامه‌های گوشی از VPN رد می‌شوند.',
+    'Every app of the phone uses the VPN.',
+  ],
+  'apps_only_hint': [
+    'فقط برنامه‌های تیک‌خورده از VPN رد می‌شوند.',
+    'Only the ticked apps use the VPN.',
+  ],
+  'apps_except_hint': [
+    'برنامه‌های تیک‌خورده مستقیم وصل می‌شوند، بقیه از VPN.',
+    'The ticked apps connect directly, the others use the VPN.',
+  ],
+  'apps_none_hint': [
+    'هنوز برنامه‌ای انتخاب نشده؛ فعلاً همه از VPN رد می‌شوند.',
+    'No app is chosen yet, so all of them use the VPN.',
+  ],
+  'apps_later': [
+    'از اتصال بعدی اعمال می‌شود.',
+    'Used from the next connection on.',
+  ],
+  'phone_protection_failed': [
+    'گوشی نتوانست پروفایل را محافظت کند.',
+    'The phone could not protect the profile.',
+  ],
+  'phone_vpn_failed': [
+    'اتصال VPN گوشی راه نیفتاد. یک بار دیگر وصل شو.',
+    'The VPN of the phone did not start. Connect again.',
+  ],
+  'phone_vpn_denied': [
+    'اجازهٔ VPN داده نشد. دوباره وصل شو و اجازه بده.',
+    'The VPN permission was not given. Connect again and allow it.',
+  ],
+  'phone_vpn_lost': [
+    'گوشی VPN را بست و اتصال قطع شد.',
+    'The phone closed the VPN, so the connection ended.',
+  ],
+  'phone_autoManualProxy': [
+    'فقط پراکسی روشن است؛ در برنامه‌ها بگذار:',
+    'Only the proxy is on; use in your apps:',
+  ],
+  'phone_setupPermission': [
+    'برنامه همهٔ گوشی را وصل می‌کند. وقتی گوشی موقع اتصال اجازهٔ VPN خواست، قبول کن.',
+    'The app connects the whole phone. When the phone asks for the VPN permission, allow it.',
+  ],
+  'phone_reportSaved': [
+    'گزارش کپی شد و در پوشهٔ دانلودها هم هست.',
+    'The report was copied and is also in the downloads.',
+  ],
   'system_proxy_tab': ['مرورگرها', 'Browsers'],
   'proxy_tab': ['فقط پراکسی', 'Proxy only'],
   'configChoice': ['با کدام کانفیگ وصل شوم؟', 'Which configs should be used?'],

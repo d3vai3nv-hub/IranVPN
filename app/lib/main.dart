@@ -16,6 +16,7 @@ part 'add_profile.dart';
 part 'automatic.dart';
 part 'config_editor.dart';
 part 'onboarding.dart';
+part 'phone.dart';
 part 'places.dart';
 part 'route_transfer.dart';
 part 'visuals.dart';
@@ -26,7 +27,12 @@ const appVersion = String.fromEnvironment(
   defaultValue: 'development',
 );
 
-void main() => runApp(const IranVpnApp());
+void main() {
+  CoreClient.androidCore = () => const MethodChannel(
+    'iranvpn/desktop',
+  ).invokeMapMethod<String, dynamic>('core');
+  runApp(const IranVpnApp());
+}
 
 class IranVpnApp extends StatefulWidget {
   const IranVpnApp({super.key, this.client});
@@ -102,6 +108,7 @@ class _DashboardState extends State<Dashboard>
   List<dynamic> _profiles = [], _endpoints = [], _rules = [], _logs = [];
   Timer? _timer;
   late final AnimationController _pulse;
+  int _unseen = 0;
   bool _busy = true, _polling = false;
   bool _uiActive = true;
   int _page = 0, _loadGeneration = 0;
@@ -121,7 +128,7 @@ class _DashboardState extends State<Dashboard>
     'choose_place' when connected => 'place_changing',
     _ => 'working',
   });
-  String tr(String k) => words[k]?[widget.language == 'fa' ? 0 : 1] ?? k;
+  String tr(String k) => wordFor(k, widget.language == 'fa');
   bool get connected => _status['state'] == 'connected';
   bool get automatic => _caps['automatic'] == true;
 
@@ -158,8 +165,20 @@ class _DashboardState extends State<Dashboard>
       vsync: this,
       duration: const Duration(milliseconds: 1600),
     );
+    if (Phone.active) {
+      Phone.channel.setMethodCallHandler((call) async {
+        // The button of the notification.
+        if (call.method == 'disconnect' &&
+            mounted &&
+            (connected || connecting)) {
+          await _toggle();
+        }
+      });
+    }
     unawaited(_start());
     _timer = Timer.periodic(const Duration(seconds: 2), (_) {
+      // Nobody sees the page of a phone in a pocket.
+      if (Phone.active && !_uiActive && ++_unseen % 15 != 0) return;
       if (!_polling && _problem == null) unawaited(_poll());
     });
   }
@@ -220,6 +239,7 @@ class _DashboardState extends State<Dashboard>
       _endpoints = endpoints;
       _problem = null;
     });
+    _releasePhone();
     widget.onPreferences(settings);
   }
 
@@ -243,6 +263,7 @@ class _DashboardState extends State<Dashboard>
           if (r.length > 4) _auto = Map<String, dynamic>.from(r[4] as Map);
           _measureSpeed();
         });
+      _releasePhone();
     } catch (e) {
       if (mounted && generation == _loadGeneration)
         setState(() {
@@ -254,6 +275,11 @@ class _DashboardState extends State<Dashboard>
     } finally {
       _polling = false;
     }
+  }
+
+  /// Android may stop the app again once nothing is connected.
+  void _releasePhone() {
+    if (!_busy && _status['state'] == 'disconnected') Phone.end();
   }
 
   void _measureSpeed() {
@@ -385,6 +411,7 @@ class _DashboardState extends State<Dashboard>
           'accept_consent': true,
         });
       }
+      if (mounted) await _reload();
     } catch (e) {
       notify(message(e));
     }
@@ -416,6 +443,13 @@ class _DashboardState extends State<Dashboard>
     final leaving = connected || _status['state'] == 'disconnecting';
     // The own profile needs no consent.
     if (!leaving && automatic && !ownOnly) await _prepareAutomatic();
+    if (!mounted) return;
+    if (!leaving &&
+        Phone.active &&
+        !await Phone.begin(vpn: _settings['mode'] == 'vpn')) {
+      notify(tr('vpn_denied'));
+      return;
+    }
     if (!mounted) return;
     await _act(
       leaving
@@ -611,6 +645,9 @@ class _DashboardState extends State<Dashboard>
         onComplete: (choice) async {
           final result = await _act('complete_onboarding', choice);
           if (result is! Map || !mounted) return false;
+          // Every free source is on from the start, so the terms of three of
+          // them are asked now and not at the first connection.
+          if (automatic && !ownOnly) unawaited(_prepareAutomatic());
           return true;
         },
       );
@@ -626,7 +663,7 @@ class _DashboardState extends State<Dashboard>
     // Pages that are opened from another one belong to it.
     final parent = switch (_page) {
       2 || 7 => 0,
-      3 || 6 => 4,
+      3 || 6 || 8 => 4,
       _ => null,
     };
     const titles = [
@@ -638,6 +675,7 @@ class _DashboardState extends State<Dashboard>
       'logs',
       'about',
       'places',
+      'apps',
     ];
     final pages = [
       _home,
@@ -648,6 +686,7 @@ class _DashboardState extends State<Dashboard>
       _logPage,
       _aboutPage,
       _placesPage,
+      () => _constrain(AppsPage(tr: tr, connected: connected)),
     ];
     final page = Scaffold(
       appBar: AppBar(
@@ -750,42 +789,49 @@ class _DashboardState extends State<Dashboard>
         ],
       ),
     );
-    return CallbackShortcuts(
-      bindings: {
-        const SingleActivator(LogicalKeyboardKey.keyI, control: true): () =>
-            unawaited(_import()),
-        const SingleActivator(LogicalKeyboardKey.keyR, control: true): () =>
-            unawaited(_act('get_status')),
-        const SingleActivator(LogicalKeyboardKey.comma, control: true): () =>
-            _navigate(4),
-        const SingleActivator(LogicalKeyboardKey.keyL, control: true): () =>
-            _navigate(5),
-        const SingleActivator(LogicalKeyboardKey.keyP, control: true): () =>
-            _navigate(2),
-        const SingleActivator(LogicalKeyboardKey.keyH, control: true): () =>
-            _navigate(0),
+    return PopScope(
+      // Back leads home first. The app stays connected after it is left.
+      canPop: !Phone.active || _page == 0,
+      onPopInvokedWithResult: (popped, _) {
+        if (!popped) _navigate(parent ?? 0);
       },
-      child: Focus(
-        autofocus: true,
-        child: Scaffold(
-          body: page,
-          bottomNavigationBar: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SpeedStrip(meter: _meter, tr: tr),
-              NavigationBar(
-                key: const ValueKey('main-navigation'),
-                selectedIndex: navPages.indexOf(parent ?? _page),
-                onDestinationSelected: (i) => _navigate(navPages[i]),
-                destinations: [
-                  for (final (i, icon) in navIcons.indexed)
-                    NavigationDestination(
-                      icon: Icon(icon),
-                      label: tr(navKeys[i]),
-                    ),
-                ],
-              ),
-            ],
+      child: CallbackShortcuts(
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.keyI, control: true): () =>
+              unawaited(_import()),
+          const SingleActivator(LogicalKeyboardKey.keyR, control: true): () =>
+              unawaited(_act('get_status')),
+          const SingleActivator(LogicalKeyboardKey.comma, control: true): () =>
+              _navigate(4),
+          const SingleActivator(LogicalKeyboardKey.keyL, control: true): () =>
+              _navigate(5),
+          const SingleActivator(LogicalKeyboardKey.keyP, control: true): () =>
+              _navigate(2),
+          const SingleActivator(LogicalKeyboardKey.keyH, control: true): () =>
+              _navigate(0),
+        },
+        child: Focus(
+          autofocus: true,
+          child: Scaffold(
+            body: page,
+            bottomNavigationBar: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SpeedStrip(meter: _meter, tr: tr),
+                NavigationBar(
+                  key: const ValueKey('main-navigation'),
+                  selectedIndex: navPages.indexOf(parent ?? _page),
+                  onDestinationSelected: (i) => _navigate(navPages[i]),
+                  destinations: [
+                    for (final (i, icon) in navIcons.indexed)
+                      NavigationDestination(
+                        icon: Icon(icon),
+                        label: tr(navKeys[i]),
+                      ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -860,6 +906,12 @@ class _DashboardState extends State<Dashboard>
   /// Opens a fixed address of ours in the browser of the user.
   Future<void> _openLink(String url) async {
     try {
+      if (Phone.active) {
+        if (await Phone.channel.invokeMethod<bool>('open_link', url) == true) {
+          return;
+        }
+        throw const ProcessException('open_link', []);
+      }
       await Process.run('rundll32', ['url.dll,FileProtocolHandler', url]);
     } on ProcessException {
       await Clipboard.setData(ClipboardData(text: url));
@@ -1203,9 +1255,9 @@ class _DashboardState extends State<Dashboard>
                     NeonSegments<String>(
                       key: const ValueKey('mode-picker'),
                       values: {
-                        for (final mode in const [
+                        for (final mode in [
                           'vpn',
-                          'system_proxy',
+                          if (!Phone.active) 'system_proxy',
                           'proxy',
                         ])
                           mode: tr('${mode}_tab'),
@@ -1891,6 +1943,13 @@ class _DashboardState extends State<Dashboard>
           Card(
             child: Column(
               children: [
+                if (Phone.active)
+                  ListTile(
+                    key: const ValueKey('open-apps'),
+                    title: Text(tr('apps')),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => _navigate(8),
+                  ),
                 ListTile(
                   key: const ValueKey('mixed-port'),
                   title: Text(tr('mixed_port')),

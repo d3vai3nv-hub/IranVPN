@@ -26,7 +26,7 @@ class OnboardingFlow extends StatefulWidget {
 class _OnboardingFlowState extends State<OnboardingFlow> {
   late String language = widget.settings['language'] as String? ?? 'fa';
   bool saving = false;
-  String tr(String key) => words[key]?[language == 'fa' ? 0 : 1] ?? key;
+  String tr(String key) => wordFor(key, language == 'fa');
   bool get interactive => !widget.busy && !saving && widget.error == null;
 
   Future<void> finish() async {
